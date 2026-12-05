@@ -1,4 +1,5 @@
-﻿import { instagramMediaFields, normalizeInstagramPost } from '../../src/lib/instagram-media.js';
+import { getInstagramToken, refreshInstagramToken } from './token.js';
+import { instagramMediaFields, normalizeInstagramPost } from '../../src/lib/instagram-media.js';
 
 const PAGE_SIZE = 12;
 
@@ -13,6 +14,11 @@ function corsHeaders(origin, allowedOrigin) {
 }
 
 export default {
+  async scheduled(controller, env, ctx) {
+    ctx.waitUntil(refreshInstagramToken(env).then((result) => {
+      console.log('Instagram token maintenance:', result.status);
+    }));
+  },
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const origin = request.headers.get('Origin') || '';
@@ -46,9 +52,10 @@ export default {
     }
 
     try {
+      const token = await getInstagramToken(env);
       const version = env.GRAPH_API_VERSION || 'v25.0';
       const profileResponse = await fetch('https://graph.instagram.com/' + version + '/me?fields=user_id,username,account_type,profile_picture_url', {
-        headers: { Authorization: 'Bearer ' + env.INSTAGRAM_ACCESS_TOKEN },
+        headers: { Authorization: 'Bearer ' + token },
       });
       const profile = await profileResponse.json();
       if (!profileResponse.ok || profile.error) throw new Error(profile.error?.message || 'Instagram profile request failed.');
@@ -58,7 +65,7 @@ export default {
       mediaUrl.searchParams.set('fields', instagramMediaFields);
       mediaUrl.searchParams.set('limit', String(PAGE_SIZE));
       if (after) mediaUrl.searchParams.set('after', after);
-      const mediaResponse = await fetch(mediaUrl, { headers: { Authorization: 'Bearer ' + env.INSTAGRAM_ACCESS_TOKEN } });
+      const mediaResponse = await fetch(mediaUrl, { headers: { Authorization: 'Bearer ' + token } });
       const media = await mediaResponse.json();
       if (!mediaResponse.ok || media.error) throw new Error(media.error?.message || 'Instagram media request failed.');
 

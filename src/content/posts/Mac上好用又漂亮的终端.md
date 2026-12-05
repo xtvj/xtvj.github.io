@@ -91,17 +91,17 @@ sh -c "$(curl -fsSL https://raw.githubusercontent.com/robbyrussell/oh-my-zsh/mas
 
 主题文件存储在 `~/.oh-my-zsh/themes` 目录下，你也可以使用其他的。
 
-推荐 [powerlevel9k](https://github.com/bhilburn/powerlevel9k) 的高颜值主题
+推荐 [powerlevel10k](https://github.com/romkatv/powerlevel10k) 的高颜值主题
 
 ```
-git clone https://github.com/bhilburn/powerlevel9k.git ~/.oh-my-zsh/custom/themes/powerlevel9k
+git clone https://github.com/romkatv/powerlevel10k ~/.oh-my-zsh/custom/themes/powerlevel10k
 ```
 
 然后修改 `zsh` 主题配置：
 
 ```
 //修改.zshrc文件（在Mac用户根目录）
-ZSH_THEME="powerlevel9k/powerlevel9k"
+ZSH_THEME="powerlevel10k/powerlevel10k"
 ```
 
 修改配置文件后一定要记得让配置生效，使用 `source` 命令：

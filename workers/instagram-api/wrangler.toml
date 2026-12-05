@@ -1,7 +1,14 @@
-﻿name = "xtvj-instagram-api"
+name = "xtvj-instagram-api"
 main = "index.js"
 compatibility_date = "2026-09-15"
 
 [vars]
 GRAPH_API_VERSION = "v25.0"
 ALLOWED_ORIGIN = "https://xtvj.github.io"
+
+[[kv_namespaces]]
+binding = "INSTAGRAM_AUTH"
+id = "f0359faf69194c438ff81ffc25a8b0a8"
+
+[triggers]
+crons = ["0 12 * * *"]

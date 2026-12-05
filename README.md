@@ -159,3 +159,11 @@ tableLayout3: # 第三个表格
 ```
 
 编号按正文中所有表格的出现顺序计算，即使前面的表格没有配置，也会计入编号。例如只写 `tableLayout3` 时，仅第三个表格应用该配置。未配置的表格沿用默认样式，不会继承第一个表格的配置。单元格内文字会自动换行；列数或百分比填写错误时，构建会标明对应的配置名。
+
+### Instagram token 自动续期
+
+Instagram Worker 绑定 `instagram-auth` KV（变量名 `INSTAGRAM_AUTH`），并每天 UTC 12:00 执行定时检查。首次使用 Secret 时会初始化 KV，至少等待 24 小时再尝试刷新；刷新成功后保存返回的 token 和到期时间，通常每 30 天刷新一次。失败保留原 token，下一天重试，可在 Worker 定时任务日志查看执行结果。
+
+更新 `INSTAGRAM_ACCESS_TOKEN` Secret 后，Worker 会通过指纹识别新值并自动重新初始化，无需手动删除 KV。Secret 必须是有效的 Instagram Login 长期 token；已经过期或授权被撤销时，仍需重新授权并更新 Secret。token 不返回前端，不记录在日志中。
+
+部署：`npx wrangler deploy --config workers/instagram-api/wrangler.toml`。KV 中 `instagram-token` 保存服务端凭据，请勿公开其内容。此机制维护实时 Worker 使用的 token；GitHub Actions 的同名 Secret 不会自动更新。
